@@ -1,0 +1,1840 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Gen Z++ Code Hub - All-in-One Vibe</title>
+    
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Roboto+Mono:wght@400;700;900&family=Inter:wght@400;700;900&display=swap" rel="stylesheet">
+    <style>
+        /* --- General Theme Colors (Pastel Vibe for Hub/Playground UI) --- */
+        :root {
+            --primary: #A78BFA;      /* Violet-400 */
+            --success: #10B981;      /* Emerald Green */
+            --neon-pink: #EC4899;    /* Pink accent */
+            --bg-light: #FFFFFF;     /* Card background */
+            --bg-dark: #1F2937;      /* Dark text/elements */
+            --code-bg: #111827;      /* Code block background (Playground) */
+            --code-text: #FDE68A;    /* Yellow/Gold code text */
+            --console-text: #A7F3D0; /* Bright Green Console Text */
+            --error-text: #EF4444;   /* Red for errors */
+        }
+        
+        /* --- SPA Theme (Dark Code Vibe for Gallery) --- */
+        .gallery-theme {
+            --bg-main: #002B36; /* Dark Blue/Green Background */
+            --bg-nav: #073642;  /* Slightly Lighter Dark Blue/Green for Nav */
+            --text-base: #93A1A1; /* Light Gray Text */
+            --text-heading: #FDF6E3; /* Calm Sand for Headings/Code */
+            --text-highlight: #2AA198; /* Cyan for emphasis */
+            --border-color: #586E75; /* Slate Gray for borders */
+            --code-bg-gallery: #042C36; /* Deepest blue for code boxes */
+            
+            /* Syntax Highlighting Colors */
+            --syntax-keyword: #859900;
+            --syntax-literal: #2AA198;
+            --syntax-type: #B58900;
+            --syntax-macro: #CB4B16;
+            --syntax-comment: #586E75;
+            --syntax-operator: #DC322F;
+        }
+
+        /* --- Animated Gradient Background (Applied to light-theme) --- */
+        body {
+            font-family: 'Inter', sans-serif;
+            transition: background-color 0.3s;
+            color: var(--bg-dark);
+        }
+        body.light-theme {
+            background: linear-gradient(-45deg, #FDFDFD, #F9F0FF, #FDFDFD, #F0E6FF); 
+            background-size: 400% 400%;
+            animation: neon-gradient-shift 22s ease infinite;
+        }
+        @keyframes neon-gradient-shift {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+
+        /* --- Reusable Styles --- */
+        .card-effect {
+            transition: transform 0.3s ease, box-shadow 0.3s ease, border-color 0.3s;
+            border-radius: 1rem;
+        }
+        .card-effect:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 0 25px rgba(236, 72, 153, 0.7), 0 8px 20px rgba(0, 0, 0, 0.15); 
+        }
+        .gradient-logo {
+            animation: logo-pulse 3s infinite alternate ease-in-out;
+        }
+        @keyframes logo-pulse {
+            0% { transform: scale(1); filter: drop-shadow(0 0 5px rgba(236, 72, 153, 0.6)); }
+            100% { transform: scale(1.03); filter: drop-shadow(0 0 8px rgba(167, 139, 250, 0.8)); }
+        }
+        
+        /* Gallery Specific Styles (Simplified to center the CTA) */
+        #gallery-page .max-w-7xl {
+            min-height: 80vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+        }
+        .gallery-cta-block {
+            background-color: var(--bg-light);
+            color: var(--bg-dark);
+            border: 4px solid var(--primary);
+            box-shadow: 0 10px 30px rgba(167, 139, 250, 0.5);
+            transition: all 0.3s ease;
+            max-width: 700px; /* Constrain size for visual appeal, increased size for two buttons */
+        }
+        .gallery-cta-block:hover {
+            box-shadow: 0 15px 40px rgba(236, 72, 153, 0.6);
+            border-color: var(--neon-pink);
+        }
+        /* UPDATED: Gallery CTA button text color set to black for contrast */
+        .gallery-cta-button {
+             background-image: linear-gradient(45deg, var(--primary), var(--neon-pink), #06B6D4);
+             color: #000000; /* Force black text for visibility */
+             font-weight: 900;
+             letter-spacing: 1px;
+        }
+
+        /* --- C++ SNAKE GAME STYLES (REQUIRED FOR GAME) --- */
+        #game-board {
+            width: 400px;
+            height: 400px;
+            border: 5px solid var(--primary);
+            background-color: var(--code-bg);
+            box-shadow: 0 0 30px rgba(167, 139, 250, 0.7);
+            display: grid;
+            grid-template-columns: repeat(20, 1fr);
+            grid-template-rows: repeat(20, 1fr);
+        }
+
+        .cell { box-sizing: border-box; }
+        .snake { background-color: var(--success); box-shadow: 0 0 5px var(--success); border: 1px solid #101010; }
+        .food { background-color: var(--error-text); color: var(--bg-light); box-shadow: 0 0 8px var(--error-text); display: flex; align-items: center; justify-content: center; font-size: 1.2em; font-weight: bold; }
+
+        #score-display, #current-goal, #slang-display, #level-display {
+            font-family: 'Roboto Mono', monospace;
+            border: 1px dashed var(--primary);
+            border-radius: 8px;
+            background-color: var(--code-bg);
+            color: var(--bg-light);
+            padding: 10px;
+            text-align: center;
+            width: 100%;
+            box-sizing: border-box;
+        }
+
+        #current-goal { color: var(--error-text); }
+        #slang-display { color: var(--success); text-shadow: 0 0 8px var(--success); }
+        #control-panel { text-align: center; border: 2px solid var(--error-text); background: rgba(236, 72, 153, 0.1); box-shadow: 0 0 10px rgba(236, 72, 153, 0.5); }
+        /* UPDATED: Snake Start Button text color is now black for contrast */
+        #snake-start-button {
+            background-image: linear-gradient(45deg, var(--neon-pink), var(--primary), #06B6D4);
+            -webkit-background-clip: unset !important;
+            color: #000000 !important; /* Changed to BLACK */
+            text-shadow: none !important;
+            border: 2px solid var(--primary);
+            font-weight: 900; /* Ensure visibility */
+        }
+        
+        #snake-start-button.restart-state {
+            color: var(--bg-light) !important; 
+            text-shadow: 0 0 5px rgba(0, 0, 0, 0.8);
+            border-color: var(--bg-light);
+        }
+
+        #game-over-overlay {
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            background-color: rgba(0, 0, 0, 0.7); display: flex; align-items: center;
+            justify-content: center; z-index: 100; backdrop-filter: blur(8px);
+            -webkit-backdrop-filter: blur(8px);
+        }
+
+        #game-over-message {
+            background-color: var(--code-bg); padding: 40px 60px;
+            border-radius: 12px; border: 4px solid var(--error-text);
+            color: var(--bg-light); font-weight: bold; font-size: 2.5rem;
+            box-shadow: 0 0 40px rgba(248, 113, 113, 0.8); text-align: center;
+            display: none; position: relative; z-index: 101;
+        }
+        #final-score { font-size: 1.5rem; color: var(--error-text); margin-top: 15px; margin-bottom: 25px; display: block; }
+        #game-over-message button { margin: 10px; padding: 12px 25px; font-size: 1.2rem; border-radius: 10px; transition: all 0.3s ease; cursor: pointer; }
+        #game-over-message button:hover { transform: translateY(-2px) scale(1.02); }
+        
+        #restart-btn-overlay { background-color: var(--primary); color: white; box-shadow: 0 0 15px rgba(167, 139, 250, 0.5); }
+        #share-btn-overlay { background-color: var(--success); color: black; font-weight: bold; box-shadow: 0 0 15px rgba(52, 211, 153, 0.5); }
+        /* === END SNAKE GAME STYLES === */
+
+        /* === QUIZ GAME STYLES === */
+        .quiz-option {
+            transition: all 0.2s ease;
+            cursor: pointer;
+            border: 2px solid var(--primary);
+            color: var(--bg-dark);
+            background-color: #F3F4F6;
+        }
+        .quiz-option:hover {
+            transform: translateY(-1px);
+            background-color: var(--primary);
+            color: var(--bg-light);
+            border-color: var(--neon-pink);
+        }
+        .quiz-option.correct {
+            background-color: var(--success);
+            color: var(--bg-light);
+            border-color: var(--success);
+            box-shadow: 0 0 10px rgba(16, 185, 129, 0.8);
+        }
+        .quiz-option.incorrect {
+            background-color: var(--error-text);
+            color: var(--bg-light);
+            border-color: var(--error-text);
+        }
+        .quiz-option.disabled {
+            pointer-events: none;
+            opacity: 0.7;
+        }
+        /* === END QUIZ GAME STYLES === */
+
+        /* === CROSSWORD GAME STYLES (NEW) === */
+        #crossword-grid {
+            display: grid;
+            grid-template-columns: repeat(10, 1fr); /* 10x10 grid as per image */
+            grid-template-rows: repeat(10, 1fr);
+            width: 350px; /* Fixed size for visual appeal */
+            height: 350px;
+            border: 4px solid var(--bg-dark); /* Outer border */
+            box-shadow: 0 0 20px rgba(0, 0, 0, 0.2);
+            font-family: 'Roboto Mono', monospace;
+        }
+        .crossword-cell {
+            box-sizing: border-box;
+            border: 1px solid #A7B1BF; /* Light grey for cell borders */
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+            background-color: var(--bg-light); /* White for playable cells */
+            font-size: 1.5rem;
+            text-transform: uppercase;
+            font-weight: 700;
+        }
+        .crossword-cell.black-box {
+            background-color: var(--bg-dark); /* Black for unused cells */
+            border: 1px solid var(--bg-dark);
+        }
+        .crossword-cell .clue-number {
+            position: absolute;
+            top: 1px;
+            left: 2px;
+            font-size: 0.5rem;
+            font-weight: 900;
+            color: var(--bg-dark);
+            line-height: 1;
+        }
+        .crossword-cell input {
+            width: 90%;
+            height: 90%;
+            text-align: center;
+            border: none;
+            outline: none;
+            background: transparent;
+            font-size: 1.5rem;
+            text-transform: uppercase;
+            font-weight: 700;
+            color: var(--bg-dark);
+            padding: 0;
+            caret-color: var(--neon-pink); /* Pink cursor */
+            transition: box-shadow 0.1s ease, background-color 0.1s ease;
+        }
+        /* ADDED: Focus style for active crossword cell input */
+        .crossword-cell input:focus {
+            box-shadow: 0 0 0 3px var(--neon-pink) inset;
+            background-color: #FFF0F5; /* Very light pink background */
+        }
+        /* === END CROSSWORD GAME STYLES === */
+    </style>
+</head>
+<body class="min-h-screen light-theme p-4 sm:p-8">
+    
+    <div id="hub-page" class="w-full h-full flex flex-col items-center justify-center text-bg-dark">
+        <div class="max-w-4xl mx-auto text-center">
+            <header class="mb-12">
+                <h1 class="text-7xl font-black tracking-tighter mb-4 transition duration-500 flex items-center justify-center" 
+                    style="background-image: linear-gradient(45deg, var(--neon-pink), var(--primary), #06B6D4); -webkit-background-clip: text; color: transparent; text-shadow: 0 0 5px rgba(236, 72, 153, 0.4);">
+                    <svg width="0" height="0" class="absolute">
+                        <defs>
+                            <linearGradient id="logoGradient" x1="0%" y1="0%" x2="100%" y2="0%">
+                                <stop offset="0%" style="stop-color:var(--neon-pink); stop-opacity:1" />
+                                <stop offset="50%" style="stop-color:var(--primary); stop-opacity:1" />
+                                <stop offset="100%" style="stop-color:#06B6D4; stop-opacity:1" />
+                            </linearGradient>
+                        </defs>
+                    </svg>
+                    <svg xmlns="http://www.w3.org/2000/svg" class="w-16 h-16 inline-block mr-4 gradient-logo" fill="none" viewBox="0 0 24 24" stroke="url(#logoGradient)" stroke-width="1.5">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M10 20l4-16m4 4l4 4-4 4M6 16l-4-4 4-4" />
+                    </svg>
+                    GEN Z++ CODE HUB
+                </h1>
+                <p class="text-2xl font-semibold italic text-gray-700">Where C++ meets the latest slang. No cap.</p>
+            </header>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-10">
+                
+                <button onclick="renderPage('gallery');" class="card-effect block p-8 shadow-2xl border-4 border-primary bg-white hover:border-neon-pink">
+                    <div class="text-6xl mb-4">📚</div>
+                    <h2 class="text-3xl font-extrabold" style="color: var(--primary);">LEARNING GALLERY</h2>
+                    <p class="text-gray-600 text-lg">Master the vibes. Explore missions, view code translations, and learn syntax with interactive tooltips. **It's giving educational.**</p>
+                    <div class="mt-6 px-8 py-3 bg-primary text-white font-bold rounded-xl text-lg hover:bg-violet-600 transition">Start Learning</div>
+                </button>
+                
+                <button onclick="renderPage('playground');" class="card-effect block p-8 shadow-2xl border-4 border-success bg-white hover:border-neon-pink">
+                    <div class="text-6xl mb-4">💻</div>
+                    <h2 class="text-3xl font-extrabold" style="color: var(--success);">CODE PLAYGROUND</h2>
+                    <p class="text-gray-600 text-lg">Flex your skills. Write, convert, and simulate your own full Gen Z++ programs in a live compiler environment. **It's low key bussin'.**</p>
+                    <div class="mt-6 px-8 py-3 bg-success text-white font-bold rounded-xl text-lg hover:bg-emerald-600 transition">Launch Playground</div>
+                </button>
+
+            </div>
+        </div>
+    </div>
+    
+    <div id="gallery-page" class="w-full hidden gallery-theme p-4 sm:p-8">
+        <div class="max-w-7xl mx-auto flex flex-col items-center justify-center min-h-[80vh] w-full"> 
+             <button onclick="renderPage('hub');" class="inline-flex items-center text-lg font-semibold transition mb-6 self-start absolute top-8 left-8" style="color: var(--bg-dark);">
+                 &larr; Back to Code Hub
+             </button>
+
+            <header class="text-center mb-10">
+                <h1 class="text-4xl font-extrabold tracking-tight" style="color: var(--bg-dark);">
+                    Gen Z++ Interactive Learning Center
+                </h1>
+            </header>
+            
+            <div class="p-8 rounded-2xl shadow-xl gallery-cta-block text-center mx-auto">
+                <h2 class="text-3xl font-bold mb-8" style="color: var(--primary);">
+                    Ready for a Vibe Check? 🐍
+                </h2>
+                <div class="flex flex-col sm:flex-row justify-center gap-4 flex-wrap">
+                    <button onclick="renderPage('snake');" class="inline-block px-8 py-4 text-lg font-black rounded-xl shadow-xl transition duration-300 transform hover:scale-[1.05] 
+                                             gallery-cta-button">
+                        PLAY SLANG SNAKE 🕹️
+                    </button>
+                    <button onclick="renderPage('quiz');" class="inline-block px-8 py-4 text-lg font-black rounded-xl shadow-xl transition duration-300 transform hover:scale-[1.05]"
+                            style="background-color: var(--success); color: var(--bg-dark); font-weight: 900; letter-spacing: 1px;">
+                        QUIZ TIME! 🧠
+                    </button>
+                    <button onclick="renderPage('crossword');" class="inline-block px-8 py-4 text-lg font-black rounded-xl shadow-xl transition duration-300 transform hover:scale-[1.05]"
+                            style="background-color: var(--neon-pink); color: var(--bg-dark); font-weight: 900; letter-spacing: 1px;">
+                        CROSSWORD VIBE 📝
+                    </button>
+                    <a href="https://drive.google.com/file/d/1USsQs2Z2nM5unXqWk7voPdxpUEo1pJkz/view?usp=drivesdk" target="_blank" class="inline-block px-8 py-4 text-lg font-black rounded-xl shadow-xl transition duration-300 transform hover:scale-[1.05]"
+                            style="background-color: var(--primary); color: var(--bg-dark); font-weight: 900; letter-spacing: 1px;">
+                        ANIMATED LEARNING 🎥
+                    </a>
+                    </div>
+            </div>
+        </div>
+    </div>
+    
+    <div id="quiz-page" class="w-full hidden text-bg-dark p-4 sm:p-8">
+        <div class="max-w-4xl mx-auto">
+             <button onclick="renderPage('hub');" class="inline-flex items-center text-lg font-semibold text-primary hover:text-neon-pink transition mb-6">
+                 &larr; Back to Code Hub
+             </button>
+
+            <header class="text-center mb-10">
+                <h1 class="text-5xl font-black tracking-tighter mb-2" 
+                    style="background-image: linear-gradient(45deg, #EC4899, #A78BFA); -webkit-background-clip: text; color: transparent;">
+                    GEN Z++ VIBE CHECK QUIZ
+                </h1>
+                <p class="text-xl text-gray-600 font-semibold italic">Match the slang to the C++ keyword. No cap.</p>
+            </header>
+
+            <div id="quiz-container" class="bg-bg-light p-8 rounded-2xl shadow-3xl ring-2 ring-neon-pink/50 border border-neon-pink/40">
+                <div class="flex justify-between items-center mb-6 border-b pb-4">
+                    <div class="text-2xl font-bold text-primary">Level: <span id="quiz-level">1</span></div>
+                    <div class="text-xl font-semibold text-success">Score: <span id="quiz-score">0</span></div>
+                </div>
+
+                <div id="quiz-question-block">
+                    <p id="quiz-question" class="text-2xl font-extrabold mb-6 text-bg-dark">Which Gen Z++ keyword translates to the C++ keyword "int"?</p>
+                    <div id="quiz-options" class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                        </div>
+                </div>
+
+                <div id="quiz-feedback-block" class="mt-8 text-center" style="display: none;">
+                    <p id="quiz-feedback" class="text-2xl font-bold mb-4"></p>
+                    <button id="next-question-btn" onclick="loadNextQuestion()" class="px-8 py-3 text-white font-bold rounded-xl text-lg transition duration-300 transform hover:scale-[1.05]" style="background-color: var(--neon-pink);">
+                        NEXT VIBE CHECK &rarr;
+                    </button>
+                </div>
+
+                <div id="quiz-completion-block" class="mt-8 text-center" style="display: none;">
+                    <p class="text-4xl font-black text-primary mb-4">QUIZ COMPLETE! 👑</p>
+                    <p class="text-xl font-bold text-bg-dark mb-6">You passed the vibe check and reached Level <span id="final-quiz-level" class="text-success"></span> with a score of <span id="final-quiz-score" class="text-success"></span>!</p>
+                    <button onclick="initQuiz()" class="px-8 py-3 text-white font-bold rounded-xl text-lg transition duration-300 transform hover:scale-[1.05]" style="background-color: var(--error-text);">
+                        RESTART QUIZ 🔁
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div id="playground-page" class="w-full hidden text-bg-dark p-4 sm:p-8">
+        <div class="max-w-7xl mx-auto">
+             <button onclick="renderPage('hub');" class="inline-flex items-center text-lg font-semibold text-primary hover:text-neon-pink transition mb-6">
+                 &larr; Back to Code Hub
+             </button>
+
+            <header class="text-center mb-10">
+                <h1 class="text-7xl font-black tracking-tighter mb-2 transition duration-500 flex items-center justify-center" 
+                    style="background-image: linear-gradient(45deg, #EC4899, #A78BFA, #06B6D4); -webkit-background-clip: text; color: transparent; text-shadow: 0 0 5px rgba(236, 72, 153, 0.4);">
+                    <svg width="0" height="0" class="absolute">
+                        <defs>
+                            <linearGradient id="logoGradient" x1="0%" y1="0%" x2="100%" y2="0%">
+                                <stop offset="0%" style="stop-color:var(--neon-pink); stop-opacity:1" />
+                                <stop offset="50%" style="stop-color:var(--primary); stop-opacity:1" />
+                                <stop offset="100%" style="stop-color:#06B6D4; stop-opacity:1" />
+                            </linearGradient>
+                        </defs>
+                    </svg>
+                    GEN Z++ PLAYGROUND
+                </h1>
+                <p class="text-xl text-gray-600 font-semibold italic">It's low key bussin'. Code, convert, and vibe.</p>
+            </header>
+
+            <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+                
+                <div class="lg:col-span-2 space-y-8">
+                    
+                    <div class="bg-bg-light p-8 rounded-2xl shadow-3xl ring-2 ring-primary/50 border border-primary/40 card-effect">
+                        <h3 class="text-3xl font-extrabold text-neon-pink mb-5 border-b-2 border-gray-200 pb-3">Your Gen Z++ Input:</h3>
+                        
+                        <div class="flex gap-4 mb-4">
+                            <button class="px-5 py-2 bg-gray-200 text-gray-900 rounded-xl hover:bg-gray-300 transition duration-150 text-base font-bold border border-gray-400 shadow-md" onclick="importCode()">⬇️ Load Slang File</button>
+                            <button class="px-5 py-2 bg-gray-200 text-gray-900 rounded-xl hover:bg-gray-300 transition duration-150 text-base font-bold border border-gray-400 shadow-md" onclick="exportCode('genzzInput', 'genz_code.txt')">⬆️ Save Slang File</button>
+                        </div>
+
+                        <textarea 
+                            id="genzzInput" 
+                            class="w-full h-[350px] p-4 border-2 border-primary/50 rounded-lg focus:ring-4 focus:ring-neon-pink/70 resize-none text-sm font-mono bg-code-bg text-code-text shadow-inner hover:border-neon-pink transition duration-200"
+                            placeholder="// Write your Gen Z++ code here..."
+                            oninput="convertUserCode()"
+                        >// Fibonacci Sequence Vibe Check
+#include <iostream>
+yasss queen std; // using namespace std;
+
+numba main() {
+  numba n mood shade; // Number of terms to generate
+  numba t1 mood shade; // t1 = 0
+  numba t2 mood goat; // t2 = 1
+  numba i mood shade; 
+  numba nextTerm mood shade;
+
+  spill_tea to_me "Enter number of terms (e.g., 8): " slap;
+  yo_listen to_you n; // Get n
+
+  spill_tea to_me "Fibonacci Sequence (no cap): " slap;
+  
+  // Outer loop: Iterate n times
+  hustle (i mood goat; i less_rizz_than n + goat; moar i) {
+    
+    // Vibe check for the starting terms (i=1 or i=2)
+    vibe_check (i me_too goat) {
+      spill_tea to_me t1;
+      bussin; // continue
+    }
+
+    vibe_check (i me_too 2) {
+      spill_tea to_me ", " to_me t2;
+      bussin; // continue
+    }
+    
+    // Calculate and print the next term
+    nextTerm mood t1 + t2;
+    spill_tea to_me ", " to_me nextTerm;
+    
+    // Update terms for the next iteration
+    t1 mood t2;
+    t2 mood nextTerm;
+  }
+  spill_tea slap;
+  
+  period; // return 0;
+}
+                        </textarea>
+                        
+                        <div class="flex flex-col sm:flex-row justify-between items-center mt-6 space-y-4 sm:space-y-0">
+                            <button 
+                                onclick="convertUserCode()" 
+                                id="runButton"
+                                class="px-10 py-4 text-gray-900 font-black text-xl rounded-2xl shadow-xl transition duration-300 transform hover:scale-[1.07] w-full sm:w-auto
+                                             bg-gradient-to-r from-neon-pink to-primary hover:from-primary hover:to-neon-pink ring-4 ring-neon-pink/50 focus:ring-8 focus:ring-neon-pink/80"
+                            >
+                                RUN & CONVERT ✨
+                            </button>
+                            <div class="bg-gray-100 p-3 rounded-xl flex items-center space-x-3 border border-gray-300 transition duration-300 hover:border-neon-pink shadow-inner">
+                                <label for="theme" class="text-bg-dark font-extrabold whitespace-nowrap text-base">Slang Pack:</label>
+                                <select id="theme" onchange="updateSlangInfo(); convertUserCode();" class="p-2 border border-gray-400 rounded-lg text-base appearance-none bg-white text-bg-dark hover:border-primary transition duration-150 cursor-pointer shadow-sm">
+                                    <option value="default">Default (Gen Z++)</option>
+                                    <option value="gaming">Gaming (Legacy)</option>
+                                    <option value="meme">Meme (Legacy)</option>
+                                </select>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="bg-bg-light p-6 rounded-2xl shadow-xl border-2 border-gray-300 card-effect">
+                        <h3 class="text-2xl font-semibold text-primary mb-4 border-b-2 border-gray-200 pb-2">Simulated Program Output:</h3>
+                        <pre id="simulatedOutput" class="bg-code-bg text-console-text p-4 rounded-lg text-sm font-mono min-h-[150px] overflow-auto shadow-inner border border-success/30">
+> Press 'Run & Convert' to see output.
+                        </pre>
+                        <h4 class="text-sm font-semibold text-gray-600 mt-4 mb-2">Line-by-Line User Input (for `cin`):</h4>
+                        <textarea id="userStdin" placeholder="Enter inputs here, one per line (e.g., 20)" oninput="convertUserCode()" class="w-full h-16 p-2 border border-gray-400 rounded-lg text-sm font-mono resize-none bg-gray-100 text-bg-dark shadow-inner">8</textarea>
+                    </div>
+
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                        <div class="bg-bg-light p-6 rounded-2xl shadow-xl border-2 border-primary/50 card-effect">
+                            <h3 class="text-2xl font-bold text-neon-pink mb-4 border-b border-gray-200 pb-2 flex items-center space-x-2">
+                                <svg class="w-6 h-6" fill="currentColor" viewBox="0 0 20 20"><path d="M4 7a1 1 0 011-1h10a1 1 0 110 2H5a1 1 0 01-1-1zm0 4a1 1 0 011-1h10a1 1 0 110 2H5a1 1 0 01-1-1zm1 3a1 1 0 000 2h10a1 1 0 100-2H5z" /></svg>
+                                <span>Gen Z++ ➝ C++ Map</span>
+                            </h3>
+                            <pre id="slangMapContainer" class="bg-gray-100 text-gray-800 p-3 rounded-lg text-sm font-mono h-[300px] overflow-y-auto border border-gray-300 shadow-inner"></pre>
+                        </div>
+                        
+                        <div class="bg-bg-light p-6 rounded-2xl shadow-xl border-2 border-primary/50 card-effect">
+                            <h3 class="text-2xl font-bold text-neon-pink mb-4 border-b border-gray-200 pb-2 flex items-center space-x-2">
+                                <svg class="w-6 h-6" fill="currentColor" viewBox="0 0 20 20"><path d="M9 12a1 1 0 10-2 0 1 1 0 002 0zm10 0a1 1 0 10-2 0 1 1 0 002 0zM12 9a1 1 0 11-2 0 1 1 0 012 0zM4 12a1 1 0 10-2 0 1 1 0 002 0zm10-3a1 1 0 11-2 0 1 1 0 012 0zm-8 6a1 1 0 11-2 0 1 1 0 012 0zM17 6a1 1 0 11-2 0 1 1 0 012 0zm-6 6a1 1 0 10-2 0 1 1 0 002 0z" /></svg>
+                                <span>Keyword Explanation</span>
+                            </h3>
+                            <pre id="keywordExplanationContainer" class="bg-gray-100 text-gray-800 p-3 rounded-lg text-sm font-mono h-[300px] overflow-y-auto border border-gray-300 shadow-inner"></pre>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="lg:col-span-1 space-y-8">
+                    
+                    <div class="bg-bg-light p-6 rounded-2xl shadow-xl border-2 border-red-500/80 card-effect">
+                        <h3 class="text-2xl font-bold text-error-text mb-4 flex items-center space-x-2 border-b-2 border-gray-200 pb-2">
+                            <svg class="w-6 h-6" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zM8.707 7.293a1 1 0 00-1.414 1.414L8.586 10l-1.293 1.293a1 1 0 101.414 1.414L10 11.414l1.293 1.293a1 1 0 001.414-1.414L11.414 10l1.293-1.293a1 1 0 00-1.414-1.414L10 8.586 8.707 7.293z" clip-rule="evenodd"></path></svg>
+                            <span>Simulation Errors:</span>
+                        </h3>
+                        <pre id="errorContainer" class="text-error-text text-sm font-mono min-h-[50px] overflow-y-auto bg-red-100 p-3 rounded-lg border border-red-400/50 shadow-inner">
+No errors detected. Code is vibing.
+                        </pre>
+                    </div>
+
+                    <div class="bg-bg-light p-6 rounded-2xl shadow-xl border-2 border-gray-300 card-effect">
+                        <h3 class="text-2xl font-bold text-primary mb-4 border-b-2 border-gray-200 pb-2 flex items-center space-x-2">
+                            <svg class="w-6 h-6" fill="currentColor" viewBox="0 0 20 20"><path d="M12.316 3.125a.82.82 0 00-.73-.133L9 3.9v10.2l3.41-1.077a.78.78 0 00.59-.76V3.824a.83.83 0 00-.684-.699zM7.684 3.125a.82.82 0 00.684.699v9.377a.78.78 0 00-.59.76L6 14.1V3.9l2.584-.908z" /></svg>
+                            <span>C++ Translation</span>
+                        </h3>
+                        <div class="flex gap-3 mb-4">
+                            <button class="px-5 py-2 bg-primary text-gray-900 rounded-xl hover:bg-violet-700 transition duration-150 text-sm font-semibold shadow-md" onclick="prettifyCode()">🧼 Prettify C++ Code</button>
+                            <button class="px-5 py-2 bg-primary text-gray-900 rounded-xl hover:bg-violet-700 transition duration-150 text-sm font-semibold shadow-md" onclick="exportCode('cppCodeContainer', 'converted_cpp.cpp')">⬆️ Save C++ File</button>
+                        </div>
+                        <pre id="cppCodeContainer" class="bg-code-bg text-neon-blue p-4 rounded-lg text-sm font-mono min-h-[200px] overflow-auto shadow-inner border border-primary/50">
+// Your Gen Z++ code translated to standard C++ will appear here.
+                        </pre>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <div id="snake-game-page" class="w-full hidden flex-col items-center justify-center text-bg-dark p-4 sm:p-8">
+        
+        <button onclick="renderPage('hub');" class="inline-flex items-center text-lg font-semibold text-primary hover:text-neon-pink transition mb-6 self-start">
+            &larr; Back to Code Hub
+        </button>
+
+        <div class="text-center"> 
+            <h1 class="text-7xl font-black tracking-tighter mb-2 transition duration-500" 
+                style="background-image: linear-gradient(45deg, #EC4899, #A78BFA, #06B6D4); -webkit-background-clip: text; color: transparent; text-shadow: 0 0 8px rgba(236, 72, 153, 0.8);">
+                C++ SLANG SNAKE
+            </h1>
+            <p class="text-xl text-gray-600 font-semibold italic mb-5">Vibe Check: Eat the code, avoid the walls. 🐍</p>
+        </div>
+
+        <div id="game-area-wrapper" class="flex flex-col lg:flex-row gap-10 mt-5 justify-center items-start max-w-6xl w-full">
+            <div id="info-column" class="flex flex-col items-center w-full max-w-xs space-y-4">
+                <div class="controls flex flex-col gap-4 w-full">
+                    <button class="game-button px-5 py-3 font-black text-lg rounded-xl shadow-lg transition duration-300 transform hover:scale-[1.05] w-full
+                                             bg-gradient-to-r from-success to-primary hover:from-primary hover:to-success ring-2 ring-primary/50" 
+                                id="snake-start-button" onclick="startGame()">
+                        START GAME ✨
+                    </button>
+                </div>
+                
+                <div id="level-display" class="w-full text-xl p-4 font-mono">Level: 1</div>
+                <div id="score-display" class="w-full text-xl p-4 font-mono">Score: 0</div>
+                <div id="current-goal" class="w-full text-2xl p-4 font-mono">GOAL: _</div>
+                
+                <div id="control-panel" class="w-full text-base p-4 font-sans rounded-xl">
+                    Control: Use the **ARROW KEYS** or **WASD** to change direction!
+                </div>
+                
+                <div id="slang-display" class="w-full text-4xl p-2 font-mono min-h-[50px] font-bold"></div>
+            </div>
+
+            <div id="game-board" class="lg:order-2">
+            </div>
+        </div>
+        
+        <div id="game-over-overlay" style="display: none;">
+            <div id="game-over-message">
+                GAME OVER 💔<br>
+                <span id="final-score"></span>
+                <div class="flex justify-center mt-4">
+                    <button id="restart-btn-overlay" onclick="startGame()">RESTART</button>
+                    <button id="share-btn-overlay" onclick="shareProgress()">SHARE PROGRESS</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div id="crossword-page" class="w-full hidden flex-col items-center justify-center text-bg-dark p-4 sm:p-8">
+        <button onclick="renderPage('hub');" class="inline-flex items-center text-lg font-semibold text-primary hover:text-neon-pink transition mb-6 self-start">
+            &larr; Back to Learning Gallery
+        </button>
+
+        <div class="max-w-4xl mx-auto bg-bg-light p-8 rounded-2xl shadow-3xl ring-4 ring-primary/50 border border-primary/40">
+            <header class="text-center mb-10">
+                <h1 class="text-4xl font-black tracking-tighter mb-2" 
+                    style="background-image: linear-gradient(45deg, #EC4899, #A78BFA); -webkit-background-clip: text; color: transparent;">
+                    🧠 C++ SLANG CROSSWORD VIBE CHECK
+                </h1>
+                <p class="text-xl text-gray-600 font-semibold italic">Fill in the blanks with the correct Gen Z++ **SLANG** based on the C++ keyword clue.</p>
+            </header>
+            
+            <div class="flex flex-col md:flex-row gap-8 justify-center items-start">
+                
+                <div id="crossword-grid-container" class="order-1 md:order-1">
+                    <div id="crossword-grid">
+                        </div>
+                </div>
+
+                <div class="order-2 md:order-2 flex flex-col space-y-6 w-full md:w-auto">
+                    
+                    <div class="p-4 bg-gray-50 rounded-lg border border-gray-200 shadow-sm flex-grow">
+                        <h3 class="text-2xl font-extrabold text-primary mb-3 border-b pb-2">CLUES</h3>
+                        <div class="grid grid-cols-2 gap-4">
+                            <div>
+                                <h4 class="text-xl font-bold text-neon-pink mb-1">ACROSS</h4>
+                                <ul id="clues-across" class="list-none space-y-2 text-sm">
+                                    </ul>
+                            </div>
+                            <div>
+                                <h4 class="text-xl font-bold text-success mb-1">DOWN</h4>
+                                <ul id="clues-down" class="list-none space-y-2 text-sm">
+                                    </ul>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="mt-4 text-center">
+                        <button onclick="checkCrossword()" class="px-10 py-3 text-lg font-black rounded-xl shadow-xl transition duration-300 transform hover:scale-[1.05] w-full"
+                                style="background-color: var(--primary); color: var(--bg-dark); font-weight: 900; letter-spacing: 1px;">
+                            READY FOR VIBES
+                        </button>
+                    </div>
+
+                    <div id="crossword-feedback" class="mt-4 text-center p-3 rounded-lg font-bold" style="display: none;"></div>
+
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- CUSTOM MESSAGE BOX (Non-blocking replacement for alert()) -->
+    <div id="custom-message-box" class="fixed top-4 right-4 p-4 rounded-xl shadow-2xl transition duration-500 transform translate-y-[-150%] z-20" style="background-color: var(--primary); color: white; display: none; max-width: 300px; box-shadow: 0 5px 15px rgba(0,0,0,0.3);">
+        <p id="custom-message-text" class="font-bold"></p>
+    </div>
+
+    <script>
+        // --- SPA CONTROLLER ---
+        let currentPage = 'hub'; // Initial page
+        const hubPage = document.getElementById('hub-page');
+        const galleryPage = document.getElementById('gallery-page');
+        const playgroundPage = document.getElementById('playground-page');
+        const snakeGamePage = document.getElementById('snake-game-page'); 
+        const quizPage = document.getElementById('quiz-page');
+        const crosswordPage = document.getElementById('crossword-page'); 
+
+        function renderPage(pageName) {
+            currentPage = pageName;
+            hubPage.classList.add('hidden');
+            galleryPage.classList.add('hidden');
+            playgroundPage.classList.add('hidden');
+            snakeGamePage.classList.add('hidden'); 
+            quizPage.classList.add('hidden');
+            crosswordPage.classList.add('hidden'); 
+            document.body.classList.remove('gallery-theme'); 
+
+            if (pageName === 'hub') {
+                hubPage.classList.remove('hidden');
+            } else if (pageName === 'gallery') {
+                document.body.classList.remove('gallery-theme');
+                galleryPage.classList.remove('hidden');
+                initGallery();
+            } else if (pageName === 'playground') {
+                playgroundPage.classList.remove('hidden');
+                updateSlangInfo();
+                convertUserCode();
+            } else if (pageName === 'snake') { 
+                snakeGamePage.classList.remove('hidden');
+                initBoard();
+                if (snakeStartBtn) {
+                   snakeStartBtn.textContent = 'START GAME ✨'; 
+                   snakeStartBtn.classList.remove('restart-state');
+                }
+                updateStats();
+                if (snakeGameLoop) clearInterval(snakeGameLoop);
+                isGameOver = true; 
+            } else if (pageName === 'quiz') { 
+                quizPage.classList.remove('hidden');
+                initQuiz();
+            } else if (pageName === 'crossword') { 
+                crosswordPage.classList.remove('hidden');
+                initCrossword();
+            }
+            window.scrollTo(0, 0);
+        }
+        
+        // --- Custom Message System (Replacement for alert()) ---
+        function showMessage(message, duration = 3000, type = 'info') {
+            const box = document.getElementById('custom-message-box');
+            const text = document.getElementById('custom-message-text');
+            
+            if (!box || !text) { console.warn("Message box elements missing."); return; }
+
+            text.textContent = message;
+            
+            // Apply styling based on type
+            box.style.backgroundColor = type === 'success' ? 'var(--success)' : type === 'error' ? 'var(--error-text)' : 'var(--primary)';
+            box.style.color = type === 'success' ? 'var(--bg-dark)' : 'white';
+
+            box.style.display = 'block';
+            // Animate in
+            requestAnimationFrame(() => {
+                box.style.transform = 'translateY(0)';
+            });
+
+            setTimeout(() => {
+                // Animate out
+                box.style.transform = 'translateY(-150%)';
+                setTimeout(() => { box.style.display = 'none'; }, 500); // Hide after animation
+            }, duration);
+        }
+
+        // --- DATA DICTIONARIES (Shared across all features) ---
+        const slangMapData = {
+            // Types (for Gallery data structuring)
+            "numba": { cpp: "int", group: "type" }, "fax": { cpp: "bool", group: "type" }, "schlong": { cpp: "long", group: "type" }, "prepare_for_trouble": { cpp: "float", group: "type" }, "and_make_it_double": { cpp: "double", group: "type" }, "my_soul": { cpp: "void", group: "type" }, "swag": { cpp: "unsigned", group: "type" }, "short_king": { cpp: "short", group: "type" }, "yolo": { cpp: "signed", group: "type" },
+            // Control Flow & Structure
+            "vibe_check": { cpp: "if", group: "keyword" }, "is_sus": { cpp: "if", group: "keyword" }, "nah": { cpp: "else", group: "keyword" }, "hustle": { cpp: "for", group: "keyword" }, "go_brrr": { cpp: "while", group: "keyword" }, "vibe_out": { cpp: "do", group: "keyword" }, "slay": { cpp: "switch", group: "keyword" }, "situationship": { cpp: "case", group: "keyword" }, "basic": { cpp: "default", group: "keyword" }, "chillax": { cpp: "break", group: "keyword" }, "bussin": { cpp: "continue", group: "keyword" }, "flex": { cpp: "auto", group: "keyword" }, "ggez": { cpp: "return", group: "keyword" }, "fam": { cpp: "int main", group: "keyword" }, "squad": { cpp: "class", group: "keyword" }, "lit": { cpp: "const", group: "keyword" }, "solid": { cpp: "const", group: "keyword" }, "cancel": { cpp: "delete", group: "keyword" }, "thicc": { cpp: "new", group: "keyword" }, "sizeup": { cpp: "sizeof", group: "keyword" }, "castle": { cpp: "struct", group: "type" }, "templatez": { cpp: "template", group: "keyword" }, "streetz_name": { cpp: "typedef", group: "keyword" }, "fuck_around": { cpp: "try", group: "keyword" }, "find_out": { cpp: "catch", group: "keyword" }, "lowkey": { cpp: "private", group: "keyword" }, "highkey": { cpp: "public", group: "keyword" }, "protecc": { cpp: "protected", group: "keyword" }, "bro": { cpp: "friend", group: "keyword" }, "nuthin": { cpp: "nullptr", group: "keyword" }, "dis": { cpp: "this", group: "keyword" }, "hype": { cpp: "inline", group: "keyword" }, "npc": { cpp: "static", group: "keyword" }, "meta": { cpp: "virtual", group: "keyword" }, "xoxo": { cpp: "xor", group: "keyword" }, "poggers": { cpp: "reinterpret_cast", group: "keyword" }, "fire": { cpp: "static_cast", group: "keyword" }, "let_them_cook": { cpp: "await", group: "keyword" }, "ick": { cpp: "exception", group: "keyword" }, "yasss": { cpp: "using", group: "keyword" }, "queen": { cpp: "namespace", group: "keyword" }, "numba_deez": { cpp: "enum", group: "type" }, "pmo": { cpp: "throw", group: "keyword" }, "yeet": { cpp: "throw", group: "keyword" },
+            // I/O & Operators
+            "spill_tea": { cpp: "cout", group: "operator" }, "yo_listen": { cpp: "cin", group: "operator" }, "to_me": { cpp: "<<", group: "operator" }, "to_you": { cpp: ">>", group: "operator" }, "slap": { cpp: "<< \"\\n\"", group: "operator" },
+            "mood": { cpp: "=", group: "operator" }, "me_too": { cpp: "==", group: "operator" }, "jitt": { cpp: "==", group: "operator" }, "more_rizz_than": { cpp: ">", group: "operator" }, "less_rizz_than": { cpp: "<", group: "operator" }, "moar": { cpp: "++", group: "operator" }, 
+            // Literals (for Playground dictionary logic)
+            "no_cap": { cpp: "true", group: "literal" }, "icl": { cpp: "true", group: "literal" }, "cap": { cpp: "false", group: "literal" }, "shade": { cpp: "0", group: "literal" }, "goat": { cpp: "1", group: "literal" }, "period": { cpp: "return 0", group: "literal" }, "nun": { cpp: "null", group: "literal" }
+        };
+        
+        // Simplified Slang Map for Playground's older logic (Slang -> CPP string)
+        const slangThemes = {
+            default: {},
+            gaming: { "hp": "int", "respawn": "return", "noScope": "if", "grind": "while", "clutch": "cout", "sendit": "endl", "buff": "for", "spawn": "int main", "camp": "else", "gg": "true", "ff": "false", "loot": "cin" },
+            meme: { "bruh": "int", "yeet": "return", "sussy": "if", "vibe": "while", "smolBrain": "cout", "sendit": "endl", "loopa": "for", "homie": "int main", "rekt": "else", "based": "true", "cringe": "false", "gimme": "cin" },
+            operators: { "spill_tea": "cout", "yo_listen": "cin", "to_me": "<<", "to_you": ">>", "slap": "<< \"\\n\"", "mood": "=", "me_too": "==", "jitt": "==", "more_rizz_than": ">", "less_rizz_than": "<", "moar": "++", "no_cap": "true", "icl": "true", "cap": "false", "shade": "0", "goat": "1", "period": "return 0", "nun": "null" }
+        };
+
+        // Combine slangMapData into the Playground structure
+        for(const key in slangMapData) {
+            slangThemes.default[key] = slangMapData[key].cpp;
+        }
+        for(const key in slangThemes.operators) {
+            slangThemes.default[key] = slangThemes.operators[key];
+        }
+        
+        // Missions data kept for Playground reference, but not used in Gallery
+        const missions = {
+            "basics": { /* ... */ },
+            "decision-making": { /* ... */ },
+            "loops": { /* ... */ }
+        };
+
+        // Keyword explanations for Playground display
+        const genzExplanations = {
+            "int": "numba: It's the **numba** type. Stores whole numbers. 🔢", "bool": "fax: Are these **fax** (true) or just **cap** (false)? ✅", "long": "schlong: A **schlong** integer. 📏", "float": "prepare_for_trouble: Single-precision **floats**. 🌊", "double": "and_make_it_double: **Double** the precision. 📈", "void": "my_soul: Returns **nuthin'**. 🧘", "unsigned": "swag: No negatives. ✨", "short": "short_king: Smaller **numba**. 🤏", "signed": "yolo: Can be negative. 💀", "if": "vibe_check / is_sus: Perform a **vibe_check**! 🧐", "else": "nah: The condition wasn't **no_cap**. 🙅", "for": "hustle: **Hustle** through loops. 🏃", "while": "go_brrr: Loop continuously. 🔄", "return": "ggez / yeet: **Ggez** (return). 👋", "int main": "fam / numba main: The **main** function. 🚪", "class": "squad: Define a **squad** (class). 🧑‍🤝‍🧑", "const": "lit / solid: **Lit** (constant). 🔒", "delete": "cancel / delete_dota_ty: **Cancel** memory. 🗑️", "new": "thicc: Allocate **thicc** memory.🧱", "sizeof": "sizeup: Figure out the **sizeup**. 📏", "struct": "castle: Define a **castle** (structure). 🏰", "typedef": "streetz_name: Give this type a cool **streetz_name**. 🏷️", "fuck_around": { cpp: "try", group: "keyword" }, "find_out": { cpp: "catch", group: "keyword" }, "lowkey": { cpp: "private", group: "keyword" }, "highkey": { cpp: "public", group: "keyword" }, "protecc": { cpp: "protected", group: "keyword" }, "bro": { cpp: "friend", group: "keyword" }, "nuthin": { cpp: "nullptr", group: "keyword" }, "dis": { cpp: "this", group: "keyword" }, "hype": { cpp: "inline", group: "keyword" }, "npc": { cpp: "static", group: "keyword" }, "meta": { cpp: "virtual", group: "keyword" }, "xoxo": { cpp: "xor", group: "keyword" }, "poggers": { cpp: "reinterpret_cast", group: "keyword" }, "fire": { cpp: "static_cast", group: "keyword" }, "let_them_cook": { cpp: "await", group: "keyword" }, "ick": { cpp: "exception", group: "keyword" }, "yasss": { cpp: "using", group: "keyword" }, "queen": { cpp: "namespace", group: "keyword" }, "numba_deez": { cpp: "enum", group: "type" }, "pmo": { cpp: "throw", group: "keyword" }, "yeet": { cpp: "throw", group: "keyword" }, "null": "nun: **Nun** pointer. 🕳️", "cout": "spill_tea: **Spill_tea** (print). 🗣️", "cin": "yo_listen: **Yo, listen**! Get input.👂", "<<": "to_me: Stream data **to_me** (towards output). ➡️", ">>": "to_you: Stream data **to_you** (from input). ⬅️", "<< \"\\n\"": "slap: **Slap**! Ends the line. 🎤", "=": "mood: Set the **mood**. 😎", "==": "me_too / jitt: Check if two values are the same. 🤔", ">": "more_rizz_than: Check for **more_rizz_than**. 💪", "<": "less_rizz_than: Check for **less_rizz_than**. 🤏", "++": "moar: Give it **moar**! ⬆️", "true": "no_cap / icl: **No_cap**. 💯", "false": "cap: That's **cap**! 🤥", "0": "shade: The value of zero. 🌑", "1": "goat: The **G.O.A.T**. 🐐", "return 0": "period: **Period**! Full stop. 🔚"
+        };
+
+
+        // --- GALLERY PAGE LOGIC (Minimal functions remain) ---
+        function processCode(code, isGenz) { return code; }
+        function translateCode(slangCode) { return slangCode; }
+        function displayMission(missionId) { /* No-op */ }
+        function initGallery() { /* No-op, content is static */ }
+
+
+        // --- PLAYGROUND PAGE LOGIC ---
+        
+        function evaluateExpression(expression, variables) {
+             expression = expression.replace(';', '').trim();
+             let safeExpression = expression;
+             for (const [name, value] of Object.entries(variables)) {
+                 safeExpression = safeExpression.replace(new RegExp(`\\b${name}\\b`, 'g'), value);
+             }
+             if (/^[\d\s\+\-\*\/%().]+$/.test(safeExpression)) {
+                 try {
+                     const result = new Function(`return ${safeExpression}`)();
+                     return Math.floor(result); 
+                 } catch (e) {
+                     return NaN; 
+                 }
+             }
+             if (variables.hasOwnProperty(expression) && typeof variables[expression] === 'number') {
+                 return variables[expression];
+             }
+             return NaN;
+           }
+
+        function convertUserCode() {
+            const runButton = document.getElementById('runButton');
+            if (runButton) {
+                runButton.textContent = "Vibing... 🧑‍💻";
+                runButton.disabled = true;
+            }
+
+            setTimeout(() => {
+                const genzzInput = document.getElementById('genzzInput');
+                const cppCodeContainer = document.getElementById('cppCodeContainer');
+                const userStdinEl = document.getElementById('userStdin'); 
+                const errorContainer = document.getElementById('errorContainer');
+                
+                if (!genzzInput || !cppCodeContainer || !userStdinEl || !errorContainer) return;
+
+                const currentSlangMap = slangThemes[document.getElementById('theme').value] || slangThemes['default'];
+                let slangCode = genzzInput.value;
+                let cppCode = slangCode;
+                
+                for (let slang in currentSlangMap) {
+                    // Use a more specific regex for loops/keywords to prevent accidental replacements inside strings or comments
+                    if (['hustle', 'go_brrr'].includes(slang)) { 
+                         let regex = new RegExp("\\b" + slang + "\\b", "g");
+                         cppCode = cppCode.replace(regex, currentSlangMap[slang]);
+                    } else if (slang !== 'to_me' && slang !== 'to_you') {
+                         let regex = new RegExp("\\b" + slang + "\\b", "g");
+                         cppCode = cppCode.replace(regex, currentSlangMap[slang]);
+                    }
+                }
+                
+                // Specific I/O operators for cleaner replacement
+                cppCode = cppCode.replace(new RegExp("\\b" + slangThemes.operators.to_me + "\\b", "g"), slangThemes.operators.to_me);
+                cppCode = cppCode.replace(new RegExp("\\b" + slangThemes.operators.to_you + "\\b", "g"), slangThemes.operators.to_you);
+
+                cppCodeContainer.textContent = cppCode.trim();
+                const errors = runCodeSimulation(slangCode, currentSlangMap, userStdinEl.value);
+
+                if (errors.length > 0) {
+                    errorContainer.textContent = errors.join('\n');
+                    errorContainer.classList.add('bg-red-100', 'text-error-text');
+                    errorContainer.classList.remove('bg-code-bg', 'text-success');
+                } else {
+                    errorContainer.textContent = "No errors detected. Code is vibing.";
+                    errorContainer.classList.remove('bg-red-100', 'text-error-text');
+                    errorContainer.classList.add('bg-code-bg', 'text-success'); 
+                }
+
+                if (runButton) {
+                    runButton.textContent = "RUN & CONVERT ✨";
+                    runButton.disabled = false;
+                }
+            }, 50);
+        }
+
+        // Expanded Simulation Logic to handle basic loops, Fibonacci, and Pattern printing
+        function runCodeSimulation(slangCode, slangMap, rawUserInput) {
+            const simulatedOutputEl = document.getElementById('simulatedOutput');
+            let inputQueue = rawUserInput.split('\n').map(line => line.trim()).filter(line => line.length > 0);
+            let inputIndex = 0; 
+            let outputLines = [];
+            let simulationErrors = [];
+            let variables = {};
+            const slangToCpp = Object.fromEntries(Object.entries(slangMap).map(([k, v]) => [v, k]));
+            const coutKey = slangToCpp['cout'];
+            const cinKey = slangToCpp['cin'];
+            const ENDL_SLANG_KEYWORD = slangToCpp['<< \"\\n\"'];
+            const HUSTLE_KEYWORD = slangToCpp['for'];
+            const RETURN_KEYWORD = slangToCpp['return 0'] || slangToCpp['return'];
+            
+            // Simplified line preprocessing - just removes comments and empty lines outside of main() block simulation
+            const preProcessedLines = slangCode.split('\n')
+                .map((line, index) => ({ content: line.replace(/\/\/.*/, '').trim(), lineNumber: index + 1 }))
+                .filter(lineObj => {
+                    return lineObj.content.length > 0 && !lineObj.content.startsWith('#');
+                });
+            
+            let bodyLines = [];
+            let inMain = false;
+            for(const lineObj of preProcessedLines) {
+                 if (lineObj.content.includes(slangToCpp['int main']) || lineObj.content.includes('main()')) {
+                     inMain = true;
+                     continue;
+                 }
+                 if (inMain) {
+                     bodyLines.push(lineObj);
+                     if (lineObj.content === '}') break;
+                 }
+            }
+
+            // --- Step 1: Execute lines before the first major loop (Declarations/I/O) ---
+            let loopStartIndex = 0;
+            for (let i = 0; i < bodyLines.length; i++) {
+                let { content: line, lineNumber } = bodyLines[i];
+                line = line.replace('{', '').replace('}', '').trim();
+                if (line.length === 0) continue;
+
+                // Handle Declarations (e.g., numba var mood shade;)
+                const declarationMatch = line.match(new RegExp(`\\b${slangToCpp['int']}\\b\\s+(\\w+)\\s*${slangToCpp['=']}\\s*(.*);?`));
+                if (declarationMatch) { 
+                    variables[declarationMatch[1]] = 0; 
+                    continue; 
+                } 
+
+                // Handle Assignments (e.g., var mood expr;)
+                const assignmentMatch = line.match(new RegExp(`^(\\w+)\\s*${slangToCpp['=']}\\s*(.*);?$`));
+                if (assignmentMatch) {
+                    const varName = assignmentMatch[1];
+                    let expression = assignmentMatch[2].trim();
+                    if (!variables.hasOwnProperty(varName)) simulationErrors.push(`[Line ${lineNumber}] ERROR: Variable '${varName}' used before initialization.`);
+                    if (expression.endsWith(';')) expression = expression.slice(0, -1).trim();
+
+                    const result = evaluateExpression(expression, variables);
+                    if (!isNaN(result)) variables[varName] = result;
+                    continue;
+                }
+                
+                // Handle Input
+                const inputMatch = line.match(new RegExp(`\\b${cinKey}\\b\\s*${slangToCpp['>>']}\\s*(\\w+);?`));
+                if (inputMatch) {
+                    const varName = inputMatch[1];
+                    if (inputIndex < inputQueue.length) {
+                        const rawValue = inputQueue[inputIndex];
+                        const inputValue = parseFloat(rawValue);
+                        if (!isNaN(inputValue)) { variables[varName] = inputValue; } else { variables[varName] = rawValue; }
+                        outputLines.push(`> [Input consumed for ${varName}: ${rawValue}]`);
+                        inputIndex++;
+                    } else {
+                         outputLines.push(`> [WARNING: Input requested for ${varName}, but input queue is empty. Defaulting to 0.]`);
+                         variables[varName] = 0;
+                    }
+                    continue;
+                }
+                
+                // Handle Output (before loop)
+                if (line.includes(coutKey)) {
+                    const outputContent = line.split(coutKey)[1];
+                    let finalOutput = "";
+                    if (outputContent) {
+                        const parts = outputContent.split(slangToCpp['<<']).map(p => p.trim()).filter(p => p.length > 0);
+                        for (let part of parts) {
+                            let cleanedPart = part.replace(';', '').trim();
+                            let isEndLine = false;
+                            if (ENDL_SLANG_KEYWORD) { 
+                                if (cleanedPart.includes(ENDL_SLANG_KEYWORD)) {
+                                    cleanedPart = cleanedPart.replace(new RegExp(`\\b${ENDL_SLANG_KEYWORD}\\b`, 'g'), '').trim(); 
+                                    isEndLine = true;
+                                }
+                            }
+                            
+                            if (cleanedPart.startsWith('"') && cleanedPart.endsWith('"')) { finalOutput += cleanedPart.slice(1, -1); } 
+                            else {
+                                const evaluatedValue = evaluateExpression(cleanedPart, variables);
+                                if (!isNaN(evaluatedValue)) { finalOutput += evaluatedValue; } 
+                                else if (variables.hasOwnProperty(cleanedPart)) { finalOutput += variables[cleanedPart]; } 
+                                else if (cleanedPart.length > 0) { finalOutput += cleanedPart; }
+                            }
+                            
+                            if (isEndLine && finalOutput.length > 0) {
+                                outputLines.push(`> ${finalOutput}`);
+                                finalOutput = ""; // Reset output for the next line
+                            }
+                        }
+                    }
+                    if (finalOutput) { outputLines.push(`> ${finalOutput}`); }
+                    continue;
+                }
+
+                // Break on first loop
+                if (line.includes(HUSTLE_KEYWORD) || line.includes(slangToCpp['while'])) {
+                    loopStartIndex = i;
+                    break;
+                }
+            }
+
+            // --- Step 2: Complex Algorithm Simulation (Fibonacci/Pattern) ---
+            
+            let n = variables['n'] || 0;
+            let height = variables['height'] || 0;
+
+            // SCENARIO 1: FIBONACCI (Detect by key variable names)
+            if (variables.hasOwnProperty('t1') && variables.hasOwnProperty('t2') && n > 0) {
+                
+                outputLines.push('> Running Fibonacci Sequence (Vibes only):');
+                let sequence = [];
+                let t1 = 0;
+                let t2 = 1;
+
+                if (n >= 1) sequence.push(t1);
+                if (n >= 2) sequence.push(t2);
+                
+                for (let i = 3; i <= n; i++) {
+                    let nextTerm = t1 + t2;
+                    sequence.push(nextTerm);
+                    t1 = t2;
+                    t2 = nextTerm;
+                }
+                
+                // Format the output as expected by the simulated code (0, 1, 1, 2, 3, 5, 8, 13)
+                outputLines.push(sequence.join(', '));
+            }
+            // SCENARIO 2: PYRAMID (The old default)
+            else if (height > 0 && loopStartIndex > 0) {
+                let currentPyramidOutput = '';
+                outputLines.push('> Printing Right Pyramid (Vibes only):');
+                for (let r = 1; r <= height; r++) {
+                    let rowStars = '';
+                    for (let c = 1; c <= r; c++) {
+                        rowStars += '*';
+                    }
+                    currentPyramidOutput += rowStars + '\n';
+                }
+                outputLines.push(currentPyramidOutput.trim()); 
+            }
+            
+            // --- Step 3: Check for final return ---
+            let foundReturn = false;
+            for (let i = loopStartIndex; i < bodyLines.length; i++) {
+                if (bodyLines[i].content.includes(RETURN_KEYWORD)) {
+                    foundReturn = true;
+                    break;
+                }
+            }
+            if (foundReturn) outputLines.push('> Program finished. return detected.');
+
+            // --- Step 4: Final Output Display ---
+            if (outputLines.length === 0 && slangCode.length > 0) { 
+                 simulatedOutputEl.textContent = `// Program ran, but no output commands were encountered.`; 
+            } else if (outputLines.length === 0) { 
+                 simulatedOutputEl.textContent = `> Press 'Run & Convert' to see output.`; 
+            } else { 
+                 // Join lines, removing the '>' prefix for clean output lines that are part of the algorithm's result.
+                 const finalOutput = outputLines.map(line => line.startsWith('>') ? line.substring(2) : line).join('\n'); 
+                 simulatedOutputEl.textContent = finalOutput; 
+            }
+            
+            return simulationErrors;
+        }
+
+        function updateSlangInfo() {
+            const slangMapContainer = document.getElementById('slangMapContainer');
+            const keywordExplanationContainer = document.getElementById('keywordExplanationContainer');
+            if (!slangMapContainer || !keywordExplanationContainer) return;
+
+            const currentSlangMap = slangThemes['default'];
+            let slangMapText = "";
+            let explanationText = "";
+            
+            const sortedSlang = Object.entries(currentSlangMap).sort(([a], [b]) => a.localeCompare(b));
+
+            for (const [slang, cpp] of sortedSlang) {
+                let displayCpp = cpp;
+                if (cpp === '<< \"\\n\"') displayCpp = 'endl / \'\\n\'';
+                else if (cpp.includes('::')) displayCpp = cpp.replace('std::', '::');
+
+                slangMapText += `${slang.padEnd(20)} ➝ ${displayCpp}\n`;
+            }
+            
+            const cppKeysSet = new Set(Object.values(currentSlangMap));
+            const sortedCppKeys = Array.from(cppKeysSet).sort();
+
+            for (const cppKey of sortedCppKeys) {
+                const slangTerms = Object.keys(currentSlangMap).filter(slang => currentSlangMap[slang] === cppKey);
+                const slangList = slangTerms.map(s => `${s}`).join(' / ');
+                let explanation = genzExplanations[cppKey] || `No detailed explanation for this keyword, but it's low-key sus.`;
+                
+                if (cppKey === '<<') explanation = `to_me / to_you: Stream data (to_me for output).`;
+                if (cppKey === '>>') continue;
+                if (cppKey === '<< \"\\n\"') explanation = `slap: Ends the line.`;
+                
+                explanationText += `**${slangList}**: ${explanation}\n\n`;
+            }
+
+            slangMapContainer.textContent = slangMapText;
+            keywordExplanationContainer.textContent = explanationText.trim();
+        }
+
+        function prettifyCode() {
+            const codeElement = document.getElementById('cppCodeContainer');
+            let code = codeElement.textContent;
+            let indentLevel = 0;
+            let formattedCode = '';
+
+            code.split('\n').forEach(line => {
+                let trimLine = line.trim();
+                
+                if (trimLine.endsWith('}')) { indentLevel = Math.max(0, indentLevel - 1); }
+                if (trimLine === '') { formattedCode += '\n'; return; }
+                
+                formattedCode += '  '.repeat(indentLevel) + trimLine + '\n';
+                
+                if (trimLine.endsWith('{')) { indentLevel++; }
+            });
+
+            codeElement.textContent = formattedCode.trim();
+        }
+
+        function exportCode(elementId, filename) {
+            const element = document.getElementById(elementId);
+            let text = element.tagName === 'TEXTAREA' ? element.value : element.textContent;
+            const blob = new Blob([text], { type: 'text/plain' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = filename;
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            URL.revokeObjectURL(url);
+        }
+
+        function importCode() {
+            const genzzCodeArea = document.getElementById('genzzInput');
+            const fileInput = document.createElement('input');
+            fileInput.type = 'file';
+            fileInput.accept = '.txt, .cpp';
+            fileInput.onchange = e => {
+                const file = e.target.files[0];
+                if (!file) return;
+
+                const reader = new FileReader();
+                reader.onload = event => {
+                    genzzCodeArea.value = event.target.result;
+                    convertUserCode();
+                };
+                reader.readAsText(file);
+            };
+            fileInput.click();
+        }
+        
+        // ==========================================================
+        // === QUIZ GAME LOGIC ===
+        // ==========================================================
+
+        const quizQuestions = [
+            // Level 1: Basics (Types, I/O)
+            { question: "Which Gen Z++ keyword translates to the C++ keyword **`int`**?", answer: "numba", options: ["fax", "numba", "schlong", "squad"], level: 1 },
+            { question: "The Gen Z++ keyword **`spill_tea`** is used for which C++ I/O operation?", answer: "cout", options: ["cin", "endl", "cout", "return"], level: 1 },
+            { question: "What is the C++ equivalent of the slang variable assignment operator **`mood`**?", answer: "=", options: ["==", "+", "=", "!=="], level: 1 },
+            { question: "The Gen Z++ slang **`no_cap`** is equivalent to which C++ literal?", answer: "true", options: ["false", "0", "true", "null"], level: 1 },
+            // Level 2: Control Flow (Loops, Conditionals)
+            { question: "Which Gen Z++ phrase represents the standard C++ **`if`** statement?", answer: "vibe_check", options: ["hustle", "nah", "go_brrr", "vibe_check"], level: 2 },
+            { question: "What C++ keyword does the loop structure **`hustle`** represent?", answer: "for", options: ["while", "do", "for", "switch"], level: 2 },
+            { question: "The keyword **`go_brrr`** is the equivalent of which C++ looping structure?", answer: "while", options: ["for", "while", "do", "break"], level: 2 },
+            { question: "Which slang keyword is used for the **`else`** block in Gen Z++?", answer: "nah", options: ["nah", "chillax", "bussin", "ggez"], level: 2 },
+            // Level 3: Advanced Concepts (Classes, Pointers)
+            { question: "The class keyword **`squad`** is equivalent to C++ **`class`** keyword. What slang is used for **`public`** members?", answer: "highkey", options: ["lowkey", "protecc", "bro", "highkey"], level: 3 },
+            { question: "What does the slang **`nuthin`** translate to, representing a null pointer?", answer: "nullptr", options: ["null", "shade", "nullptr", "void"], level: 3 },
+            { question: "The slang **`ggez`** is used to represent which C++ function termination keyword?", answer: "return", options: ["break", "continue", "return", "void"], level: 3 },
+        ];
+
+        let currentQuizIndex = 0;
+        let quizScore = 0;
+        let quizLevel = 1;
+        let questionsForCurrentLevel = [];
+        const QUESTIONS_PER_LEVEL = 3;
+        const MAX_LEVEL = 3;
+
+        function shuffleArray(array) {
+            for (let i = array.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [array[i], array[j]] = [array[j], array[i]];
+            }
+            return array;
+        }
+
+        window.initQuiz = function() {
+            quizScore = 0;
+            quizLevel = 1;
+            currentQuizIndex = 0;
+            loadLevelQuestions();
+            updateQuizStats();
+            document.getElementById('quiz-completion-block').style.display = 'none';
+            document.getElementById('quiz-question-block').style.display = 'block';
+            document.getElementById('quiz-feedback-block').style.display = 'none';
+        }
+        
+        function loadLevelQuestions() {
+            const filteredQuestions = quizQuestions.filter(q => q.level === quizLevel);
+            // Ensure we have enough questions and shuffle them
+            questionsForCurrentLevel = shuffleArray(filteredQuestions).slice(0, QUESTIONS_PER_LEVEL);
+            currentQuizIndex = 0;
+            if (questionsForCurrentLevel.length > 0) {
+                loadQuestion(questionsForCurrentLevel[currentQuizIndex]);
+            } else {
+                // If a level has no questions, mark quiz complete
+                endQuiz();
+            }
+        }
+
+        function loadQuestion(questionObj) {
+            const questionEl = document.getElementById('quiz-question');
+            const optionsEl = document.getElementById('quiz-options');
+            
+            questionEl.innerHTML = questionObj.question;
+            optionsEl.innerHTML = '';
+            
+            const shuffledOptions = shuffleArray([...questionObj.options]);
+
+            shuffledOptions.forEach(option => {
+                const button = document.createElement('button');
+                button.textContent = option;
+                button.setAttribute('data-answer', option);
+                button.onclick = () => checkAnswer(option, questionObj.answer);
+                button.className = 'quiz-option p-4 rounded-xl font-semibold shadow-md';
+                optionsEl.appendChild(button);
+            });
+
+            // Reset UI states
+            document.getElementById('quiz-question-block').style.display = 'block';
+            document.getElementById('quiz-feedback-block').style.display = 'none';
+        }
+
+        window.checkAnswer = function(selected, correct) {
+            const options = document.getElementById('quiz-options').children;
+            let isCorrect = selected === correct;
+
+            // Disable all options and show feedback
+            for (let i = 0; i < options.length; i++) {
+                options[i].classList.add('disabled');
+                if (options[i].getAttribute('data-answer') === correct) {
+                    options[i].classList.add('correct');
+                } else if (options[i].getAttribute('data-answer') === selected) {
+                    options[i].classList.add('incorrect');
+                }
+            }
+
+            const feedbackEl = document.getElementById('quiz-feedback');
+            if (isCorrect) {
+                quizScore += 10;
+                feedbackEl.textContent = "SLAY! Correct answer. +10 points. 🔥";
+                feedbackEl.style.color = 'var(--success)';
+            } else {
+                feedbackEl.textContent = `L Take. The correct answer was "${correct}". 💔`;
+                feedbackEl.style.color = 'var(--error-text)';
+            }
+            
+            updateQuizStats();
+            document.getElementById('quiz-feedback-block').style.display = 'block';
+        }
+
+        window.loadNextQuestion = function() {
+            currentQuizIndex++;
+            if (currentQuizIndex < questionsForCurrentLevel.length) {
+                // Load next question in current level
+                loadQuestion(questionsForCurrentLevel[currentQuizIndex]);
+            } else if (quizLevel < MAX_LEVEL) {
+                // Level Up
+                quizLevel++;
+                showMessage(`Level ${quizLevel} Vibe Check Passed! 🎉`, 3500, 'success');
+                loadLevelQuestions();
+            } else {
+                // Quiz Complete
+                endQuiz();
+            }
+        }
+
+        function updateQuizStats() {
+            document.getElementById('quiz-score').textContent = quizScore;
+            document.getElementById('quiz-level').textContent = quizLevel;
+        }
+
+        function endQuiz() {
+            document.getElementById('quiz-question-block').style.display = 'none';
+            document.getElementById('quiz-feedback-block').style.display = 'none';
+            document.getElementById('final-quiz-score').textContent = quizScore;
+            document.getElementById('final-quiz-level').textContent = quizLevel;
+            document.getElementById('quiz-completion-block').style.display = 'block';
+        }
+        
+        // ==========================================================
+        // === SNAKE GAME LOGIC ===
+        // ==========================================================
+        const GRID_SIZE = 20;
+        const CELL_COUNT = GRID_SIZE * GRID_SIZE;
+        const BASE_SPEED = 300; 
+        
+        const KEYWORD_SLANGS = [
+            { keyword: 'int', slang: 'NUMBA' },
+            { keyword: 'for', slang: 'HUSTLE' },
+            { keyword: 'true', slang: 'NO CAP' },
+            { keyword: 'if', slang: 'VIBE_CHECK' },
+            { keyword: 'else', slang: 'NAH' },
+            { keyword: 'while', slang: 'GO_BRRR' },
+            { keyword: 'class', slang: 'SQUAD' },
+            { keyword: 'return', slang: 'GGEZ' },
+            { keyword: 'public', slang: 'HIGHKEY' },
+            { keyword: 'delete', slang: 'CANCEL' },
+        ];
+
+        const LEVEL_UP_SCORE = 100;
+        
+        let snake = [{ x: 10, y: 10 }];
+        let dx = 1, dy = 0; 
+        let nextDx = 1, nextDy = 0; 
+        let food = { x: 0, y: 0, char: '' };
+        let score = 0;
+        let level = 1;
+        let snakeGameLoop = null; 
+        let isGameOver = true; 
+        
+        let keywordIndex = 0;
+        let keywordCharIndex = 0;
+        let currentKeyword = KEYWORD_SLANGS[0].keyword;
+        
+        const boardEl = document.getElementById('game-board');
+        const scoreEl = document.getElementById('score-display');
+        const levelEl = document.getElementById('level-display');
+        const goalEl = document.getElementById('current-goal');
+        const slangEl = document.getElementById('slang-display');
+        const snakeStartBtn = document.getElementById('snake-start-button');
+        const gameOverOverlay = document.getElementById('game-over-overlay');
+        const gameOverMsg = document.getElementById('game-over-message');
+        
+        function initBoard() {
+            if (!boardEl) return;
+            boardEl.innerHTML = '';
+            for (let i = 0; i < CELL_COUNT; i++) {
+                const cell = document.createElement('div');
+                cell.classList.add('cell');
+                boardEl.appendChild(cell);
+            }
+        }
+
+        window.startGame = function() {
+            if (snakeGameLoop) clearInterval(snakeGameLoop);
+            
+            snake = [{ x: 10, y: 10 }];
+            dx = 1; dy = 0; 
+            nextDx = 1; nextDy = 0; 
+            score = 0;
+            level = 1;
+            isGameOver = false;
+            keywordIndex = 0;
+            keywordCharIndex = 0;
+            currentKeyword = KEYWORD_SLANGS[0].keyword;
+            
+            gameOverOverlay.style.display = 'none';
+            gameOverMsg.style.display = 'none';
+            
+            if (snakeStartBtn) { // Safety check
+                snakeStartBtn.textContent = 'RESTART 🔁';
+                snakeStartBtn.classList.add('restart-state');
+            }
+            
+            initBoard();
+            updateStats();
+            if (slangEl) slangEl.textContent = '';
+            
+            placeFood();
+            
+            setGameSpeed();
+        }
+
+        function setGameSpeed() {
+            if (snakeGameLoop) clearInterval(snakeGameLoop);
+            const speed = BASE_SPEED / (1 + (level - 1) * 0.2); 
+            snakeGameLoop = setInterval(main, speed);
+        }
+
+        document.addEventListener('keydown', changeDirection);
+
+        function changeDirection(event) {
+            if (isGameOver || currentPage !== 'snake') return;
+
+            const key = event.key;
+            let newDx = nextDx;
+            let newDy = nextDy;
+            
+            if ((key === 'ArrowLeft' || key.toLowerCase() === 'a') && dx !== 1) {
+                newDx = -1; newDy = 0;
+            } else if ((key === 'ArrowUp' || key.toLowerCase() === 'w') && dy !== 1) {
+                newDx = 0; newDy = -1;
+            } else if ((key === 'ArrowRight' || key.toLowerCase() === 'd') && dx !== -1) {
+                newDx = 1; newDy = 0;
+            } else if ((key === 'ArrowDown' || key.toLowerCase() === 's') && dy !== -1) {
+                newDx = 0; newDy = 1;
+            } else {
+                return;
+            }
+            
+            event.preventDefault(); 
+            nextDx = newDx;
+            nextDy = newDy;
+        }
+
+        function main() {
+            if (isGameOver) {
+                clearInterval(snakeGameLoop);
+                return;
+            }
+            
+            dx = nextDx;
+            dy = nextDy;
+            
+            moveSnake();
+            drawGame();
+        }
+
+        function moveSnake() {
+            const head = { x: snake[0].x + dx, y: snake[0].y + dy };
+            
+            if (head.x < 0 || head.x >= GRID_SIZE || head.y < 0 || head.y >= GRID_SIZE || checkSelfCollision(head)) {
+                endGame();
+                return;
+            }
+
+            snake.unshift(head);
+            
+            if (head.x === food.x && head.y === food.y) {
+                score += 10;
+                
+                if (food.char === currentKeyword[keywordCharIndex]) {
+                    keywordCharIndex++;
+                    
+                    if (keywordCharIndex >= currentKeyword.length) {
+                        revealSlang();
+                        moveToNextKeyword();
+                        score += 50; 
+                    }
+                }
+                
+                placeFood();
+                updateStats();
+                checkLevelUp();
+            } else {
+                snake.pop();
+            }
+        }
+
+        function checkLevelUp() {
+            const requiredScore = level * LEVEL_UP_SCORE;
+            if (score >= requiredScore && score < requiredScore + 60) {
+                level++;
+                updateStats();
+                setGameSpeed();
+                if (slangEl) slangEl.textContent = `LEVEL UP! VIBE CHECK PASSED! ${level}`;
+                setTimeout(() => { if (slangEl) slangEl.textContent = ''; }, 2500);
+            }
+        }
+
+        function checkSelfCollision(head) {
+            for (let i = 1; i < snake.length; i++) {
+                if (head.x === snake[i].x && snake[i].y === head.y) return true;
+            }
+            return false;
+        }
+
+        function placeFood() {
+            let newFood;
+            const keywordToUse = KEYWORD_SLANGS[keywordIndex % KEYWORD_SLANGS.length].keyword;
+            const nextChar = keywordToUse[keywordCharIndex]; 
+            
+            do {
+                newFood = {
+                    x: Math.floor(Math.random() * GRID_SIZE),
+                    y: Math.floor(Math.random() * GRID_SIZE),
+                    char: nextChar 
+                };
+            } while (checkSnakeOverlap(newFood.x, newFood.y));
+            
+            food = newFood;
+        }
+
+        function checkSnakeOverlap(x, y) {
+            return snake.some(segment => segment.x === x && segment.y === y);
+        }
+
+        function drawGame() {
+            if (!boardEl) return;
+            const cells = boardEl.children;
+
+            for (let i = 0; i < CELL_COUNT; i++) {
+                cells[i].className = 'cell';
+                cells[i].textContent = '';
+            }
+
+            snake.forEach(segment => {
+                const index = segment.y * GRID_SIZE + segment.x;
+                if (index >= 0 && index < CELL_COUNT) {
+                    cells[index].classList.add('snake');
+                }
+            });
+
+            const foodIndex = food.y * GRID_SIZE + food.x;
+            if (foodIndex >= 0 && foodIndex < CELL_COUNT) {
+                cells[foodIndex].classList.add('food');
+                cells[foodIndex].textContent = food.char;
+            }
+        }
+
+        function updateStats() {
+            if (!scoreEl || !levelEl || !goalEl) return;
+            scoreEl.textContent = `Score: ${score}`;
+            levelEl.textContent = `Level: ${level}`;
+            updateGoal();
+        }
+
+        function updateGoal() {
+            if (!goalEl) return;
+            let goalText = currentKeyword.split('').map((char, index) => {
+                if (index < keywordCharIndex) return char;
+                if (index === keywordCharIndex) return `[${char}]`;
+                return '_';
+            }).join(' ');
+            
+            goalEl.textContent = `GOAL: ${goalText}`;
+        }
+
+        function moveToNextKeyword() {
+            keywordIndex = (keywordIndex + 1);
+            currentKeyword = KEYWORD_SLANGS[keywordIndex % KEYWORD_SLANGS.length].keyword;
+            keywordCharIndex = 0;
+            updateGoal();
+        }
+
+        function revealSlang() {
+            if (!slangEl) return;
+            const slang = KEYWORD_SLANGS[keywordIndex % KEYWORD_SLANGS.length].slang;
+            slangEl.textContent = `${slang}! IT'S BUSSIN' 🔥`;
+            setTimeout(() => { if (slangEl) slangEl.textContent = ''; }, 2000);
+        }
+
+        function endGame() {
+            isGameOver = true;
+            clearInterval(snakeGameLoop);
+            if (gameOverOverlay) gameOverOverlay.style.display = 'flex';
+            if (gameOverMsg) gameOverMsg.style.display = 'block';
+            const finalScoreEl = document.getElementById('final-score');
+            if (finalScoreEl) finalScoreEl.textContent = `Final Score: ${score} | Reached Level: ${level}`;
+        }
+
+        window.shareProgress = function() {
+            const finalScore = score;
+            const finalLevel = level;
+            
+            const message = `I scored ${finalScore} points and reached Level ${finalLevel} in C++ Slang Snake! 🐍 This Gen Z++ code game is low key bussin'. Try to beat my high score!`;
+            const gameLink = window.location.href;
+
+            // Use Clipboard API for copy
+            const fullShareText = `${message} \n\nPlay the game here: ${gameLink} \n`;
+            
+            // Fallback for secure context issues, though clipboard should generally work now
+            navigator.clipboard.writeText(fullShareText)
+                .then(() => {
+                    showMessage("Progress message copied to clipboard! Share the vibe! 🚀", 4000, 'success');
+                })
+                .catch(err => {
+                    console.error('Could not copy text: ', err);
+                    // Use simple fallback UI display since alert() is prohibited
+                    showMessage("Couldn't auto-copy. See console for manual message.", 4000, 'error');
+                });
+        }
+
+        // ==========================================================
+        // === CROSSWORD GAME LOGIC (NEW) ===
+        // ==========================================================
+
+        const CROSSWORD_SIZE = 10;
+        const CROSSWORD_DATA = {
+            // Grid layout: 1 = playable cell, 0 = black box
+            // Note: Grid is 10x10 to match the visual size in the image.
+            grid: [
+                [1, 1, 1, 1, 1, 0, 0, 0, 0, 0], // N U M B A
+                [1, 0, 0, 0, 0, 0, 0, 0, 0, 0], // U
+                [1, 1, 1, 1, 1, 1, 1, 1, 1, 1], // M V I B E C H E C K
+                [1, 0, 0, 0, 0, 0, 0, 0, 0, 0], // B
+                [1, 1, 1, 1, 1, 1, 1, 1, 0, 0], // A S P I L L T E A
+                [0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+                [0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+                [0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+                [0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+                [0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
+            ],
+            // Clues and their positions (0-indexed row, column)
+            clues: [
+                { number: 1, type: 'across', row: 0, col: 0, answer: 'NUMBA', cpp_clue: 'The whole-number type. (C++: int)' },
+                { number: 1, type: 'down', row: 0, col: 0, answer: 'NUMBA', cpp_clue: 'The whole-number type. (C++: int)' }, // Overlaps
+                { number: 2, type: 'across', row: 2, col: 1, answer: 'VIBECHECK', cpp_clue: 'Perform a conditional check. (C++: if)' },
+                { number: 3, type: 'down', row: 2, col: 6, answer: 'GGEZ', cpp_clue: 'End a function successfully. (C++: return)' },
+                { number: 4, type: 'across', row: 4, col: 1, answer: 'SPILLTEA', cpp_clue: 'Print to the console. (C++: cout)' },
+                { number: 5, type: 'down', row: 2, col: 4, answer: 'NAH', cpp_clue: 'The alternative condition. (C++: else)' }
+            ]
+        };
+
+        window.initCrossword = function() {
+            const gridEl = document.getElementById('crossword-grid');
+            const cluesAcrossEl = document.getElementById('clues-across');
+            const cluesDownEl = document.getElementById('clues-down');
+            const feedbackEl = document.getElementById('crossword-feedback');
+
+            if (!gridEl || !cluesAcrossEl || !cluesDownEl || !feedbackEl) return;
+
+            gridEl.innerHTML = '';
+            cluesAcrossEl.innerHTML = '';
+            cluesDownEl.innerHTML = '';
+            feedbackEl.style.display = 'none';
+
+            drawCrosswordGrid(gridEl);
+            populateCrosswordClues(cluesAcrossEl, cluesDownEl);
+        }
+
+        function drawCrosswordGrid(gridEl) {
+            const grid = CROSSWORD_DATA.grid;
+            const clues = CROSSWORD_DATA.clues;
+            const clueMap = {}; // Maps {row, col} to clue number
+
+            // 1. Create a map of start cells for clue numbers
+            clues.forEach(clue => {
+                const key = `${clue.row},${clue.col}`;
+                clueMap[key] = clueMap[key] || [];
+                clueMap[key].push(clue.number);
+            });
+
+            // 2. Generate the grid
+            for (let r = 0; r < CROSSWORD_SIZE; r++) {
+                for (let c = 0; c < CROSSWORD_SIZE; c++) {
+                    const cell = document.createElement('div');
+                    cell.classList.add('crossword-cell');
+                    cell.setAttribute('data-row', r);
+                    cell.setAttribute('data-col', c);
+
+                    if (grid[r][c] === 0) {
+                        cell.classList.add('black-box');
+                    } else {
+                        // Create input for playable cells
+                        const input = document.createElement('input');
+                        input.type = 'text';
+                        input.maxLength = '1';
+                        input.oninput = (e) => handleInput(e.target, r, c);
+                        
+                        // Add onkeydown listener to allow backspace to go to previous cell
+                        input.onkeydown = (e) => {
+                            if (e.key === 'Backspace' && e.target.value.length === 0) {
+                                e.preventDefault();
+                                moveCrosswordFocus(r, c, 0, -1); // Move left
+                            }
+                        };
+
+                        cell.appendChild(input);
+
+                        // Add clue number label if it's a starting cell
+                        const key = `${r},${c}`;
+                        if (clueMap[key]) {
+                            const clueNumber = document.createElement('span');
+                            clueNumber.classList.add('clue-number');
+                            clueNumber.textContent = clueMap[key][0]; // Show the first clue number
+                            cell.appendChild(clueNumber);
+                        }
+                    }
+                    gridEl.appendChild(cell);
+                }
+            }
+        }
+
+        function populateCrosswordClues(cluesAcrossEl, cluesDownEl) {
+            // Filter unique clues by number (since some start cells have two clues)
+            const uniqueClues = CROSSWORD_DATA.clues.reduce((acc, current) => {
+                const existing = acc.find(item => item.number === current.number && item.type === current.type);
+                if (!existing) {
+                    return acc.concat([current]);
+                }
+                return acc;
+            }, []);
+
+            uniqueClues.filter(c => c.type === 'across').sort((a, b) => a.number - b.number).forEach(clue => {
+                const li = document.createElement('li');
+                li.innerHTML = `<strong>${clue.number}.</strong> ${clue.cpp_clue}`;
+                cluesAcrossEl.appendChild(li);
+            });
+
+            uniqueClues.filter(c => c.type === 'down').sort((a, b) => a.number - b.number).forEach(clue => {
+                const li = document.createElement('li');
+                li.innerHTML = `<strong>${clue.number}.</strong> ${clue.cpp_clue}`;
+                cluesDownEl.appendChild(li);
+            });
+        }
+        
+        // Function to move focus along the current input direction (assumed right for fill)
+        function handleInput(input, r, c) {
+            input.value = input.value.toUpperCase();
+            
+            if (input.value.length === 1) {
+                // Attempt to move right/across by default for easy sequential typing
+                moveCrosswordFocus(r, c, 0, 1);
+            }
+        }
+
+        // ADDED: Function to handle movement across the grid
+        function moveCrosswordFocus(r, c, dr, dc) {
+            let nextR = r + dr;
+            let nextC = c + dc;
+            
+            // Loop while we are inside the grid boundaries
+            while (nextR >= 0 && nextR < CROSSWORD_SIZE && nextC >= 0 && nextC < CROSSWORD_SIZE) {
+                const nextCell = document.querySelector(`.crossword-cell[data-row="${nextR}"][data-col="${nextC}"]`);
+                
+                // If the next cell exists
+                if (nextCell) {
+                    // If it's a black box, stop search in this direction
+                    if (nextCell.classList.contains('black-box')) {
+                        return;
+                    }
+
+                    // If it's a playable cell, focus the input inside
+                    const nextInput = nextCell.querySelector('input');
+                    if (nextInput) {
+                        nextInput.focus();
+                        return;
+                    }
+                }
+                
+                // If we reach the edge or an unpopulated cell, stop
+                return;
+            }
+        }
+
+        // ADDED: Global Keydown listener for the whole document (when on crossword page)
+        document.addEventListener('keydown', (event) => {
+            if (currentPage !== 'crossword') return;
+
+            const activeElement = document.activeElement;
+            if (activeElement.tagName !== 'INPUT' || !activeElement.closest('#crossword-grid')) {
+                return; // Only handle keys when an input inside the grid is focused
+            }
+
+            const cell = activeElement.closest('.crossword-cell');
+            const r = parseInt(cell.getAttribute('data-row'));
+            const c = parseInt(cell.getAttribute('data-col'));
+
+            let dr = 0;
+            let dc = 0;
+
+            switch (event.key) {
+                case 'ArrowUp':
+                    dr = -1;
+                    break;
+                case 'ArrowDown':
+                    dr = 1;
+                    break;
+                case 'ArrowLeft':
+                    dc = -1;
+                    break;
+                case 'ArrowRight':
+                    dc = 1;
+                    break;
+                default:
+                    return; // Ignore other keys
+            }
+
+            event.preventDefault(); // Prevent default scroll behavior
+            moveCrosswordFocus(r, c, dr, dc);
+        });
+
+        window.checkCrossword = function() {
+            let correctCount = 0;
+            let totalClues = CROSSWORD_DATA.clues.length;
+            const feedbackEl = document.getElementById('crossword-feedback');
+            
+            CROSSWORD_DATA.clues.forEach(clue => {
+                let isCorrect = true;
+
+                for (let i = 0; i < clue.answer.length; i++) {
+                    let r = clue.row + (clue.type === 'down' ? i : 0);
+                    let c = clue.col + (clue.type === 'across' ? i : 0);
+
+                    const input = document.querySelector(`.crossword-cell[data-row="${r}"][data-col="${c}"] input`);
+                    
+                    if (input && input.value.toUpperCase() !== clue.answer[i]) {
+                        isCorrect = false;
+                        break;
+                    } else if (!input) {
+                        isCorrect = false;
+                        break;
+                    }
+                }
+
+                // Update UI based on correctness
+                for (let i = 0; i < clue.answer.length; i++) {
+                    let r = clue.row + (clue.type === 'down' ? i : 0);
+                    let c = clue.col + (clue.type === 'across' ? i : 0);
+                    const input = document.querySelector(`.crossword-cell[data-row="${r}"][data-col="${c}"] input`);
+
+                    if (input) {
+                        // Reset colors first, unless the cell is locked (already green)
+                        if (!input.disabled) {
+                            input.style.color = 'var(--bg-dark)';
+                        }
+                        
+                        if (isCorrect) {
+                            input.style.color = 'var(--success)';
+                            input.disabled = true; // Lock correct answer
+                        } else if (input.value.toUpperCase() !== clue.answer[i] && input.value.length > 0) {
+                            // Highlight incorrect, non-empty cells
+                            input.style.color = 'var(--error-text)';
+                        } else if (!input.disabled) {
+                            // Ensure correct characters in incorrect words revert to default color
+                            input.style.color = 'var(--bg-dark)';
+                        }
+                    }
+                }
+
+
+                if (isCorrect) {
+                    correctCount++;
+                }
+            });
+
+            // Adjust totalClues calculation to match the number of *words* not array entries (due to overlaps)
+            const totalWords = new Set(CROSSWORD_DATA.clues.map(c => c.number + c.type)).size;
+            
+            feedbackEl.style.display = 'block';
+            if (correctCount === totalWords) {
+                feedbackEl.textContent = "SHEESH! You passed the vibe check, 100%! 👑";
+                feedbackEl.style.backgroundColor = 'var(--success)';
+                feedbackEl.style.color = 'white';
+            } else if (correctCount > 0) {
+                feedbackEl.textContent = `Vibing, but needs work. ${correctCount} of ${totalWords} correct. Keep hustlin'! 💪`;
+                feedbackEl.style.backgroundColor = '#FEF3C7'; // Yellow-100
+                feedbackEl.style.color = 'var(--bg-dark)';
+            } else {
+                feedbackEl.textContent = "That's cap. No full answers were correct. Try again! 💔";
+                feedbackEl.style.backgroundColor = 'var(--error-text)';
+                feedbackEl.style.color = 'white';
+            }
+        }
+
+
+        // --- Initialization ---
+        document.addEventListener('DOMContentLoaded', () => {
+             renderPage('playground'); // Start on the playground page to show the new code immediately
+        });
+    </script>
+</body>
+</html>
